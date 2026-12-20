@@ -1,0 +1,7 @@
+terms: 40 | coefficient identities checked: 1600 | failures: 0
+all coefficients integers: True
+nonzeros U,V,W: [88, 64, 64]
+
+real	0m0.133s
+user	0m0.132s
+sys	0m0.000s

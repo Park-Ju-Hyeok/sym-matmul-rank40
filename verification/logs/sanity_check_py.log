@@ -1,0 +1,2 @@
+worst abs error over 1000 random float products: 6.66e-16
+multiplications: 40 (this algorithm) | 49 (Strassen x Strassen restricted, Proposition 3) | 64 (schoolbook 4x4)

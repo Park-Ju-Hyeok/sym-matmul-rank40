@@ -1,0 +1,7 @@
+candidates with dimension ceiling > 18: 112 | largest matrix side among them: 3360 | disagreements between the two primes: 0
+largest rank/multiplier: 17.5 at u = (9, 6, 0) | bound 19 would need > 18
+best bound over all of them: 18
+
+real	0m15.121s
+user	0m15.043s
+sys	0m0.004s

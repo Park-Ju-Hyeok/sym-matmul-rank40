@@ -1,0 +1,5 @@
+terms: 31 | max abs residual over 1600 entries: 9.724e-94 | largest |coefficient|: 3.39
+
+real	0m0.223s
+user	0m0.212s
+sys	0m0.008s
