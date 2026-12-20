@@ -1,0 +1,176 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tagE}{\textsf{[E]}}
+\newcommand{\tagA}{\textsf{[A]}}
+\newcommand{\tagH}{\textsf{[H]}}
+\newcommand{\tagN}{\textsf{[N]}}
+\newcommand{\tagU}{\textsf{[Open]}}
+\emergencystretch=3em
+\DeclareMathOperator{\rk}{rank}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\title{Bounds on the tensor rank of $4\times4$ symmetric $\times$ symmetric\\matrix multiplication:\ $18\le R\le 40$}
+\author{Park JuHyeok\\[2pt]\small ORCID: \href{https://orcid.org/0009-0003-7180-273X}{0009-0003-7180-273X}}
+\date{December 20, 2026 (first version)\\[2pt]\small Working draft --- see Section~\ref{sec:status} for the proof status of each result}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $T$ be the bilinear map $(A,B)\mapsto AB$ from $\Sym_4\times\Sym_4$ ($4\times4$ symmetric matrices, dimension $10$ each) to $M_4$ (dimension $16$); $T$ is a $10\times10\times16$ tensor.
+We give an explicit decomposition into $40$ rank-one terms with \emph{integer} coefficients, valid over every commutative ring, so $R(T)\le40$ (exact, checked by script). It comes from the identity $AB=\sum_k c_k(A)\,v_k\,(Bv_k)^{\mathsf T}$ for symmetric $B$.
+A multi-factor Koszul-flattening scan gives $R(T)\ge18$ over every field of characteristic $0$ (ranks computed modulo two primes). A numerical search that eliminates terms one at a time from the $40$-term solution reaches $32$ terms with residual $4\cdot10^{-14}$ and bounded coefficients, and imposing a $\mathbb Z_3$ symmetry on the set of terms gives a $31$-term numerical solution (residual $5.6\cdot10^{-14}$);
+this is evidence only: we could not turn it into an exact certificate. We have \emph{not} compared these numbers with the literature on structured matrix multiplication. The paper has not been peer reviewed.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+For symmetric $A,B\in\Sym_4$ the product $AB$ is in general neither symmetric nor skew; the image of $T$ is all of $M_4$ (so, unlike the skew$\times$symmetric case, there is no trace constraint and no concise $10\times10\times15$ form).
+Restricting the general $\langle4,4,4\rangle$ algorithms to $\Sym_4\times\Sym_4$ gives $R(T)\le49$ with Strassen$\otimes$Strassen (verified, Section~\ref{sec:ub}) and $R(T)\le48$ with the recently reported $48$-multiplication algorithm; the structure of $T$ allows more.
+\paragraph{Results.}
+\begin{enumerate}[label=(\arabic*),nosep]
+\item \tagE\ $R(T)\le40$, with integer coefficients (Theorem~\ref{thm:ub}).
+\item \tagE\ $R(T)\ge18$ over any field of characteristic $0$ (Proposition~\ref{prop:lb}).
+\item \tagN\ $R(T)\le31$ numerically: an explicit $\mathbb Z_3$-invariant $31$-term decomposition whose residual is $<10^{-90}$ in $100$-digit arithmetic (Proposition~\ref{prop:r31}); not an exact certificate, and not over $\Q$ as far as we can tell. Without symmetry assumptions the search reached $32$ terms (Section~\ref{sec:num}).
+\end{enumerate}
+\paragraph{Proof-status tags.}
+\tagE\ exact computer verification (integer/rational arithmetic, or rank modulo primes where stated), reproducible from the repository; \tagA\ analytic argument written in this paper;
+\tagN\ high-precision numerical verification (residual $<10^{-85}$ in $100$-digit arithmetic) of an explicit decomposition with irrational-looking coefficients, which is strong evidence but not a proof; \tagH\ numerical or heuristic evidence, no claim depends on it; \tagU\ not checked.
+
+\section{Conventions}\label{sec:conv}
+$A=\sum_{a=1}^{10}x_aS_a$, $B=\sum_{b=1}^{10}y_bS_b$ with $S_{(i,i)}=E_{ii}$, $S_{(i,j)}=E_{ij}+E_{ji}$ ($i<j$), pairs in row-major order $i\le j$. The output coordinate is $c=4i+j$ for $(AB)_{ij}$.
+$T=\sum T_{abc}\,e_a\otimes f_b\otimes g_c$ with $T_{abc}$ the $c$-th entry of $S_aS_b$. All scripts build $T$ from this definition, not from any decomposition.
+The rank $R(T)$ is the least $R$ with $T=\sum_{r=1}^R u_r\otimes v_r\otimes w_r$; a decomposition over $\Z$ is one over any commutative ring.
+
+\section{Upper bounds}\label{sec:ub}
+\begin{theorem}[\tagA/\tagE]\label{thm:ub}
+$R(T)\le40$, by a decomposition with integer coefficients.
+\end{theorem}
+\begin{proof}
+Let $v_1,\dots,v_{10}\in\Z^4$ be $e_1,\dots,e_4$ and $e_i+e_j$ ($i<j$). The ten matrices $G_k=v_kv_k^{\mathsf T}$ form a basis of $\Sym_4(\Z)$: $G_k=E_{ii}$ for $v_k=e_i$ and $G_k=E_{ii}+E_{jj}+S_{(i,j)}$ for $v_k=e_i+e_j$, so the change-of-basis matrix from $\{S_a\}$ is unimodular (its inverse has integer entries; checked in \texttt{verify\_r40.py}'s data, all denominators are $1$).
+Hence every symmetric $A$ is uniquely $A=\sum_kc_k(A)\,v_kv_k^{\mathsf T}$ with $c_k$ linear forms with integer coefficients. For symmetric $B$ (here $B=B^{\mathsf T}$ is used)
+\[
+AB=\sum_{k=1}^{10}c_k(A)\,v_k\,(v_k^{\mathsf T}B)=\sum_{k=1}^{10}c_k(A)\,v_k\,(Bv_k)^{\mathsf T},\qquad
+(AB)_{ij}=\sum_kc_k(A)\,(v_k)_i\,(Bv_k)_j .
+\]
+For each $(k,j)$ the summand $c_k(A)\cdot(Bv_k)_j\cdot(v_k\otimes e_j)$ is one rank-one term (one product of a linear form in $A$ with a linear form in $B$, output vector $v_k\otimes e_j$). There are $10\cdot4=40$ of them.
+\end{proof}
+\emph{Verification.} \texttt{verification/code/verify\_r40.py} reads the stored decomposition \texttt{data/symsym\_r40.json} and checks all $10\cdot10\cdot16=1600$ coefficient identities in exact rational arithmetic against $T$ built from the definition; all coefficients are integers ($88$, $64$, $64$ nonzeros in $U$, $V$, $W$). \qed
+\begin{remark}\label{rem:gen}
+The same argument works for $\Sym_n$ with the basis $\{e_i e_i^{\mathsf T}\}\cup\{(e_i+e_j)(e_i+e_j)^{\mathsf T}\}$ and gives $n\cdot\binom{n+1}{2}$ terms; we only verified $n=4$ by computer.
+\end{remark}
+\begin{proposition}[\tagE]\label{prop:49}
+$R(T)\le49$ by restricting Strassen$\otimes$Strassen. (\texttt{verification/code/strassen49.py}; exact, integer coefficients.) This is superseded by Theorem~\ref{thm:ub}; no pair of terms of the restricted decomposition can be merged and none vanishes, so the restriction is not improved by trivial reductions.
+\end{proposition}
+\begin{remark}
+The literature reports a $48$-multiplication algorithm for general $4\times4$ matrices over the rationals (arXiv:2506.13242, title and abstract only). Restricting it gives $R(T)\le48$; we did not re-verify that algorithm, and it is weaker than Theorem~\ref{thm:ub} anyway.
+\end{remark}
+
+\section{The lower bound}\label{sec:lb}
+The three flattenings of $T$ have ranks $10$, $10$, $16$, so the trivial bound is $R(T)\ge16$. Koszul flattenings give more. For $-n\le u\le n-1$ put $f(u)=u$ if $u\ge0$ and $f(u)=-u-1$ if $u<0$.
+Let $A=\Q^{10}$, $B=\Q^{10}$, $C=\Q^{16}$ and, for $u=(u_1,u_2,u_3)$, let
+\[
+K_u:\ \Lambda^{|u_1|}A\otimes\Lambda^{|u_2|}B\otimes\Lambda^{|u_3|}C\longrightarrow\Lambda^{|u_1+1|}A\otimes\Lambda^{|u_2+1|}B\otimes\Lambda^{|u_3+1|}C
+\]
+act by $\alpha\otimes\beta\otimes\gamma\mapsto\sum T_{abc}\,(e_a\star\alpha)\otimes(f_b\star\beta)\otimes(g_c\star\gamma)$, where $\star$ is exterior multiplication ($u_j\ge0$) or contraction ($u_j<0$, on the dual exterior power).
+\begin{lemma}[\tagA]\label{lem:mk}
+If $T$ has rank $R$, then $\rk K_u\le R\prod_{j=1}^3\binom{n_j-1}{f(u_j)}$ with $(n_1,n_2,n_3)=(10,10,16)$.
+\end{lemma}
+\begin{proof}
+$K_u$ depends linearly on $T$, so it suffices to bound $\rk K_u$ for a rank-one tensor $x\otimes y\otimes z$. There $K_u$ is the tensor product of the three maps $\alpha\mapsto x\star\alpha$ (resp.\ $y$, $z$), and the rank of a tensor product of maps is the product of the ranks.
+Multiplication by $x\ne0$ on $\Lambda^pF^n$ has kernel $x\wedge\Lambda^{p-1}F^n$, so its rank is $\binom np-\binom{n-1}{p-1}=\binom{n-1}{p}$; contraction by a nonzero functional on $\Lambda^mF^n$ is the transpose of such a map $\Lambda^{m-1}\to\Lambda^m$, of rank $\binom{n-1}{m-1}$. In both cases the rank is $\binom{n-1}{f(u)}$.
+\end{proof}
+\begin{proposition}[\tagE]\label{prop:lb}
+$R(T)\ge18$ over every field of characteristic $0$.
+\end{proposition}
+\begin{proof}[Computation]
+Take $u=(9,5,0)$: $K_u:\Lambda^9A\otimes\Lambda^5B\otimes\Lambda^0C\to\Lambda^{10}A\otimes\Lambda^{6}B\otimes\Lambda^1C$, of size $2520\times3360$, with multiplier $\binom99\binom95\binom{15}0=126$. Its rank is $2160$ modulo $2^{31}-1$ and modulo $1000003$ (a rank modulo a prime is a lower bound for the rank over $\Q$).
+Since $17\cdot126=2142<2160$, Lemma~\ref{lem:mk} gives $R(T)\ge\lceil2160/126\rceil=18$. \qed
+\end{proof}
+\emph{Verification and scan.} \texttt{verification/code/koszul\_scan.py 9000} computes all multi-Koszul flattenings whose dimension ceiling $\min(\text{source},\text{target})/\text{multiplier}$ exceeds $16$ and whose larger side is at most $9000$ ($208$ candidates);
+the best bound is $18$, reached by $96$ of them (several dual index triples among them).
+A bound of $19$ needs $\rk K_u/\text{multiplier}>18$, hence ceiling $>18$. \texttt{verification/code/koszul\_exhaustive19.py} enumerates \emph{all} $112$ index triples (no size restriction) with ceiling $>18$: their matrices have larger side at most $3360$, so the scan above already contained all of them.
+The largest value of $\rk K_u/\text{multiplier}$ among them is $17.5$ (at $u=(9,6,0)$ and its dual triples), so no flattening of this family gives $19$. This uses ranks modulo the primes $2^{31}-1$ and $1000003$ (which agree for all $112$ candidates); a rank modulo a prime is a lower bound for the rank over $\Q$, so the exact rank over $\Q$ could in principle be larger; we did not compute these over $\Q$.
+Other flattenings (Young flattenings, other index conventions) were \emph{not} computed, so $18$ is the best bound of this paper, not a claim about the limits of the method.
+
+\section{Numerical evidence for fewer than 40 terms}\label{sec:num}
+This section is \tagH; nothing above depends on it.
+\paragraph{Method.} Start from the $40$-term solution with a small random perturbation and refit by Levenberg--Marquardt. Pick a term $t$, add the penalty $\lambda(\|u_t\|^2+\|v_t\|^2+\|w_t\|^2)$ with $\lambda$ increasing ($3\cdot10^{-3},3\cdot10^{-2},3\cdot10^{-1}$), and if the term collapses ($\|u_t\|\|v_t\|\|w_t\|<10^{-6}$) delete it and refit; accept the shorter decomposition if the residual is $<10^{-9}$. Repeat (\texttt{search/descend.py}, \texttt{search/kill.py}).
+\paragraph{Outcome.} Two independent runs (different random perturbations and different random choices of the term to eliminate) both reached $32$ terms and then made no further progress: the first reached $32$ after about five minutes on one core and then every further elimination attempt failed during roughly nine more minutes (including random perturbation moves along the solution set); the second reached $32$ after about nine minutes in total.
+The first $32$-term solution (\texttt{data/symsym\_r32\_numeric.json}) has maximum residual $1.7\cdot10^{-14}$ (Frobenius $4.4\cdot10^{-14}$) over all $1600$ entries, and largest coefficient $3.68$ (\texttt{verification/code/check\_numeric\_r32.py}).
+Bounded coefficients make a genuine $32$-term decomposition much more plausible than a border-rank phenomenon, but a floating-point fit proves nothing. The second solution (\texttt{data/symsym\_r32\_numeric\_seed2.json}) has residual $2.8\cdot10^{-14}$ and largest coefficient $3.16$.
+The elimination attempts below $32$ always ended with a residual of order $10^{-2}$ to $10^{-1}$ (not a slowly decreasing one), so we see no sign of a border-rank approach to $31$ terms; this is again only numerical evidence.
+\paragraph{Solution families.} At the two $32$-term points the Jacobian of $(U,V,W)\mapsto\sum_tu_t\otimes v_t\otimes w_t$ ($1152$ variables, rank-tolerance $10^{-7}$) has kernel of dimension $96$ and $102$ respectively (\texttt{search/kernel\_dim.py}). The gauge group contributes $80=64+16$ ($64$ per-term scalings, $16$ from $\mathrm{GL}_4$ acting by automorphisms of $T$).
+So the solutions come in families with at least $16$ (resp.\ $22$) further parameters, if these points are smooth and the numerical rank is trustworthy; this gives room for sparsification, but we did not exploit it successfully.
+\paragraph{Failed attempt to exactify.} A reweighted-$\ell_1$ sparsification of the $32$-term solution (\texttt{search/sparsify.py}, about $110$\,s, one core) zeroed only $65$ of $1152$ coefficients, and truncating them raised the residual to $2\cdot10^{-3}$. A second attempt (\texttt{search/zero.py}) greedily forced the smallest coefficients to $0$ one batch at a time, refitting the remaining ones after each batch: it fixed only $22$ coefficients to $0$ in $250$\,s (one core), far from the several hundred needed. No rational point was obtained.
+The earlier skew$\times$symmetric project needed a much longer pipeline (sparsification, gauge fixing, rational identification), which has not been attempted here. Random-start LM did not even find the known $40$-term solutions in $800$ iterations, so the warm start from Theorem~\ref{thm:ub} is essential and the stall at $32$ says little about the true rank.
+
+\paragraph{Symmetry-constrained search.} $T$ is invariant under $(A,B,C)\mapsto(gAg^{\mathsf T},\,gBg^{\mathsf T},\,gCg^{\mathsf T})$ for every permutation matrix $g$ (these act on the coordinates by permutations of $10$, $10$ and $16$ coordinates; checked for all $24$ elements in \texttt{search/equiv.py}).
+For a subgroup $H\le S_4$ we searched for decompositions whose set of terms is $H$-invariant, with free orbits only; this reduces the number of variables by a factor $|H|$ (\texttt{search/equiv.py}, Levenberg--Marquardt from random starts, $300$ iterations each). Take $H=V_4=\langle(01)(23),(02)(13)\rangle$.
+\begin{itemize}[nosep]
+\item $r=40$ ($10$ orbits): a $V_4$-invariant solution was found from a random start (the known solution of Theorem~\ref{thm:ub} is $V_4$-invariant, so existence was clear).
+\item $r=36$ ($9$ orbits, $324$ variables): found from $2$ of $35$ random starts, residual $\le3.4\cdot10^{-14}$, largest coefficient $\le3.3$ (\texttt{data/symsym\_r36\_V4\_numeric.json}); the reduced Jacobian has kernel dimension $31$ and $36$ at the two solutions.
+\item $r=32$ ($8$ orbits, $288$ variables): not found in $43$ random starts (best residual $8.8\cdot10^{-3}$). This says little: the unconstrained search reached $32$, but not necessarily at a $V_4$-invariant point.
+\item Eliminating a whole orbit ($4$ terms) from the $40$-term $V_4$-solution by the penalty method failed in all $39$ attempts.
+\end{itemize}
+\emph{Exactification attempt.} For a $V_4$-invariant $36$-term solution, greedily forcing small coefficients to $0$ (in the reduced variables, \texttt{search/zero\_red.py}) fixed $34$ coefficients to zero and left a kernel of dimension $18$, i.e.\ exactly the $18$ per-orbit scalings (rank tolerance $10^{-7}$): the point is isolated up to scaling. After normalizing the scalings, rounding all coefficients to rationals with denominator $\le2000$ gave rounding distances up to $1.7\cdot10^{-5}$ and none of the $1600$ identities held, so these coordinates are not small rationals (\texttt{search/rationalize36.py}); they may be irrational algebraic numbers or the gauge choice may be unfavorable.
+Since an unconstrained $32$-term numerical solution is already available, the $36$-term symmetric solutions do not improve the numerical bound; they show that fewer than $40$ terms is achievable with a large symmetry group, and that exactness is a separate, harder question.
+
+\begin{proposition}[\tagN]\label{prop:r31}
+There is a set of $31$ triples $(u_t,v_t,w_t)\in\mathbb R^{10}\times\mathbb R^{10}\times\mathbb R^{16}$, given in \texttt{data/symsym\_r31\_Z3\_hp.json} to $95$ significant digits and invariant (as a set) under the permutation $(0\,1\,2)$ acting on the coordinates, such that
+$\max_{a,b,c}\bigl|\sum_{t=1}^{31}u_t[a]v_t[b]w_t[c]-T_{abc}\bigr|<10^{-90}$ (recomputed in $100$-digit arithmetic by \texttt{verification/code/verify\_r31\_hp.py}; the largest coefficient is $3.39$). If this approximate solution is the truncation of an exact solution, then $R_{\mathbb R}(T)\le31$ (and $R_{\mathbb C}(T)\le31$).
+\end{proposition}
+\emph{Status.} This is a verified \emph{numerical} statement, not a theorem. The data were produced by Gauss--Newton refinement of a floating-point solution, with the residual evaluated in $100$-digit arithmetic and the step from a double-precision Jacobian pseudo-inverse (\texttt{search/hp31.py}); the maximum residual went $8.6\cdot10^{-15}\to1.5\cdot10^{-25}\to2.6\cdot10^{-39}\to2.5\cdot10^{-51}\to\dots\to3.6\cdot10^{-100}$ in $7$ steps.
+Convergence of this overdetermined ($1600$ equations, $1116$ unknowns) system to $10^{-100}$ makes the existence of an exact real solution very likely, but we have not produced a rigorous existence proof (for instance by an interval Newton--Kantorovich argument for the solution manifold), and the coefficients are not rational: rounding attempts failed (see below). Hence $R(T)\le31$ is \emph{not} claimed over $\Q$.
+\paragraph{Cyclic subgroups: $32$ and $31$ terms.} With the same machinery, $\mathbb Z_4=\langle(0123)\rangle$ with $8$ free orbits ($r=32$, $288$ variables) gave a solution within $12$ random starts (residual $2.9\cdot10^{-14}$; \texttt{data/symsym\_r32\_Z4\_numeric.json}), and $\mathbb Z_3=\langle(012)\rangle$ with $10$ free orbits and $2$ invariant terms ($r=32$) within $9$ starts.
+In the $\mathbb Z_3$ solution one of the two invariant terms had norm $1.4\cdot10^{-14}$, i.e.\ it vanished. Deleting it and refitting gives a $\mathbb Z_3$-invariant decomposition with $31$ terms: residual $5.6\cdot10^{-14}$, largest coefficient $3.39$ (\texttt{data/symsym\_r31\_Z3\_numeric.json}); the Jacobian kernel has dimension $95$ against $78$ gauge directions ($2\cdot31$ scalings and $16$ from $\mathrm{GL}_4$).
+Unconstrained term elimination from this point made no progress in $200$\,s. Searches for $28$ or $30$ terms with $\mathbb Z_3$ or $\mathbb Z_4$ symmetry ($8$--$12$ random starts of $\le65$\,s each) ended with residuals $0.06$--$0.4$; this is far too little effort to say anything about the true rank.
+\emph{More fixed terms.} Because a superfluous invariant term can collapse to zero during the fit, we also ran random starts with extra invariant terms and counted the vanished terms (\texttt{search/eff.py}): $\mathbb Z_3$ with $10$ orbits and $4$ invariant terms ($r=34$): $2$ of $7$ starts solved, one with two vanished terms (effective rank $32$); with $5$ invariant terms ($r=35$): $1$ of $20$ solved (no vanished term); $9$ orbits and $5$ invariant terms, and $8$ orbits and $8$ invariant terms ($r=32$ each): $0$ of $7$. The success rate of random starts is low and we did not find an effective rank below $31$.
+\emph{Exactification.} The same pipeline as above (greedy zeros in the reduced variables, scaling normalization, rounding, \texttt{search/pipeline.py}) fixed $28$ coefficients of the $\mathbb Z_4$ solution to zero (the remaining kernel then equals the $16$ per-orbit scalings, so that point is isolated up to scaling) and $10$ coefficients of the $\mathbb Z_3$ $31$-term solution (remaining kernel $23$ in $364$ free variables) in the available time; rounding to denominators $\le2000$ failed in both cases ($0$ of $1600$ identities). For the $V_4$ $36$-term point we also tested the ratios of coordinates within each vector for algebraic dependence of degree $\le4$ with small coefficients (\texttt{search/alg\_id.py}): none of degree $2$ or $3$, and the degree-$4$ hits have unremarkable coefficients up to $60$ and are probably spurious at $10^{-9}$ tolerance. So we have no evidence that these points live over a small number field.
+\paragraph{High-precision identification of the isolated $V_4$ point.} To remove the precision limit of the $14$-digit test, the isolated $36$-term point (after the $34$ forced zeros; remaining kernel = the $18$ scalings) was refined by Newton iteration with the residual evaluated in $90$-digit arithmetic and the step computed from a double-precision Jacobian pseudo-inverse (\texttt{search/hp.py}); the maximum residual falls from $10^{-15}$ to $5\cdot10^{-89}$ in $7$ steps.
+For $40$ distinct within-vector coordinate ratios, \texttt{mpmath.findpoly} (tolerance $10^{-60}$, coefficients $\le10^5$, degree $\le12$) found a polynomial only for the ratio $-1$ (\texttt{search/hp\_id.py}). So this point is not an algebraic number of degree $\le12$ and height $\le10^5$ in these coordinates (ratios of entries of one factor vector; they are invariant under the scalings). It is therefore of no use as an exact certificate, and greedy zero-forcing evidently lands on generic isolated points rather than on structured ones; a method that targets \emph{structured} (small-height) points is needed.
+\paragraph{A limit of the $\mathbb Z_3$ $31$-term point.} Penalizing and deleting the remaining $\mathbb Z_3$-invariant term of the $31$-term solution (to reach $30$ terms with $10$ free orbits; $6$ perturbed trials, \texttt{search/z3\_30.py}) failed with residual $\approx0.9$ every time: that term is essential in this family.
+
+\section{Status and open problems}\label{sec:status}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.52\textwidth}cp{0.34\textwidth}@{}}\toprule
+Claim & Tag & Where\\\midrule
+$R(T)\le40$, integer coefficients & \tagE & Thm.~\ref{thm:ub}, \texttt{verify\_r40.py}\\
+$R(T)\le49$ (Strassen$\otimes$Strassen) & \tagE & Prop.~\ref{prop:49}, \texttt{strassen49.py}\\
+multi-factor flattening inequality & \tagA & Lemma~\ref{lem:mk}\\
+$R(T)\ge18$ & \tagE & Prop.~\ref{prop:lb}, \texttt{koszul\_scan.py}\\
+$R(T)\le48$ from the literature & \tagU & not re-verified\\
+$R(T)\le31$ (over $\mathbb R$ or $\mathbb C$, numerically) & \tagN & Prop.~\ref{prop:r31}, \texttt{verify\_r31\_hp.py}, residual $<10^{-90}$; not a proof, not over $\Q$\\
+floating-point $31$- and $32$-term solutions & \tagH & \texttt{check\_numeric\_r32.py}, \texttt{data/symsym\_r31\_Z3\_numeric.json}\\
+rigorous existence proof of an exact $31$-term decomposition & \tagU & not done\\
+exact (rational) decomposition with fewer than $40$ terms & \tagU & none obtained\\
+comparison of $[18,40]$ with the literature for this format & \tagU & not done\\
+lower bound $>18$ from multi-Koszul flattenings & \tagE & none: exhaustive over the family (Prop.~\ref{prop:lb}), ranks mod two primes\\
+lower bound $>18$ from other methods & \tagU & Young flattenings etc.\ not computed\\\bottomrule
+\end{tabular}
+\end{center}
+\paragraph{Open problems.} (i) Make a $32$-term numerical solution exact, or find any exact decomposition with fewer than $40$ terms (for instance by sparsification using the extra parameters, by subgroups other than $V_4$ or with fixed terms, by non-permutation finite subgroups of $\mathrm{GL}_4$, or by searching over fields such as $\mathbb{Q}(\sqrt2)$ or $\mathbb{Q}(\sqrt6)$ where the isolated points above might be defined). (ii) Push the descent below $32$ with other penalty schedules and seeds; use the $\mathrm{GL}_4$ action $A\mapsto gAg^{\mathsf T}$, $B\mapsto g^{-\mathsf T}Bg^{-1}$, $C\mapsto gCg^{-1}$ (an automorphism of $T$) to look for symmetric solutions.
+(iii) Better lower bounds (larger flattenings, Young flattenings). (iv) Literature comparison, and the analogous bounds for the Jordan product $(AB+BA)/2$ ($10\times10\times10$), which is a different tensor.
+
+\section*{AI-assistance statement}
+This work was produced with substantial AI assistance (Claude, Anthropic): the construction in Theorem~\ref{thm:ub}, the verification and scan scripts, the numerical search, and the text. The author takes responsibility for the contents. The paper has \emph{not} been peer reviewed;
+claims marked \tagE\ rest on short scripts in the repository that a reader can and should re-run.
+
+\begin{thebibliography}{9}
+\bibitem{LO} J.\,M.\ Landsberg, G.\ Ottaviani, \emph{New lower bounds for the border rank of matrix multiplication}, Theory of Computing 11 (2015) 285--298.
+\bibitem{S48} \emph{A non-commutative algorithm for multiplying $4\times4$ matrices using $48$ non-complex multiplications}, arXiv:2506.13242 (cited from title and abstract only).
+\end{thebibliography}
+\end{document}
